@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JavaScript Utility Programs</title>
+
+<!-- Google Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<style>
+  :root {
+    --bg-light: #f2f5f9;
+    --bg-dark: #121212;
+    --card-light: #ffffff;
+    --card-dark: #1e1e1e;
+    --text-light: #222;
+    --text-dark: #e0e0e0;
+    --btn-gradient: linear-gradient(45deg, #2563eb, #1d4ed8);
+    --btn-gradient-hover: linear-gradient(45deg, #1e40af, #1d4ed8);
+  }
+
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: var(--bg-light);
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    transition: background 0.3s, color 0.3s;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body.dark {
+    background: var(--bg-dark);
+    color: var(--text-dark);
+  }
+
+  /* Particle background canvas */
+  #bgCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    text-align: center;
+    z-index: 1;
+    position: relative;
+  }
+
+  .container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 900px;
+    z-index: 1;
+    position: relative;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: var(--btn-gradient);
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.4s ease-in-out;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
+    transform: perspective(300px) translateZ(0px);
+    z-index: 1;
+    position: relative;
+  }
+
+  button:hover {
+    transform: perspective(300px) translateZ(20px) scale(1.05);
+    background: var(--btn-gradient-hover);
+    box-shadow: 0px 8px 20px rgba(0,0,0,0.25);
+  }
+
+  #outputBox {
+    width: 100%;
+    max-width: 900px;
+    margin-top: 30px;
+    padding: 20px;
+    min-height: 140px;
+    background: var(--card-light);
+    border-radius: 14px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    font-size: 18px;
+    white-space: pre-wrap;
+    transition: background 0.3s, color 0.3s;
+    overflow: hidden;
+    z-index: 1;
+    position: relative;
+  }
+
+  body.dark #outputBox {
+    background: var(--card-dark);
+    color: var(--text-dark);
+  }
+
+  .dark-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 16px;
+    background: var(--btn-gradient);
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    z-index: 2;
+  }
+
+  .dark-toggle:hover {
+    background: var(--btn-gradient-hover);
+    transform: scale(1.1);
+  }
+
+  .download-link {
+    margin-top: 20px;
+    text-decoration: none;
+    padding: 10px 20px;
+    background: #16a34a;
+    color: white;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s;
+    z-index: 1;
+    position: relative;
+  }
+
+  .download-link:hover {
+    background: #15803d;
+    transform: scale(1.05);
+  }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<h1><i class="fas fa-code"></i> JavaScript Utility Programs</h1>
+
+<button class="dark-toggle" onclick="toggleDarkMode()">
+  <i class="fas fa-moon"></i> Dark Mode
+</button>
+
+<div class="container">
+  <button onclick="typeOutput(checkFever())"><i class="fas fa-thermometer-half"></i> Check Fever Temperatures</button>
+  <button onclick="typeOutput(countFiveStars())"><i class="fas fa-star"></i> Count 5-Star Ratings</button>
+  <button onclick="typeOutput(countEvenNumbers())"><i class="fas fa-sort-numeric-up"></i> Count Even Numbers</button>
+  <button onclick="typeOutput(removeDuplicates())"><i class="fas fa-clone"></i> Remove Duplicate Elements</button>
+</div>
+
+<div id="outputBox">Click a button to run a program...</div>
+
+<a class="download-link" href="#" id="downloadBtn"><i class="fas fa-download"></i> Download HTML</a>
+
+<script>
+  // Dark mode
+  function toggleDarkMode() { document.body.classList.toggle('dark'); }
+
+  // Program functions
+  function checkFever() {
+    const temps = [98.4, 101.1, 99.0, 102.5, 100.1];
+    return temps.map(t => `${t}°F → ${t > 100.4 ? 'Fever' : 'Normal'}`).join("\n");
+  }
+  function countFiveStars() {
+    const ratings = [5, 4, 5, 3, 5, 4, 2];
+    const count = ratings.filter(r => r === 5).length;
+    return `Total 5-star ratings: ${count}`;
+  }
+  function countEvenNumbers() {
+    const arr = [1, 2, 4, 7, 10, 13, 16];
+    const count = arr.filter(n => n % 2 === 0).length;
+    return `Even numbers count: ${count}`;
+  }
+  function removeDuplicates() {
+    const arr = [1, 2, 2, 3, 4, 4, 5];
+    const unique = [...new Set(arr)];
+    return `Unique array: [${unique.join(', ')}]`;
+  }
+
+  // Typing animation
+  function typeOutput(text) {
+    const output = document.getElementById('outputBox');
+    output.innerText = '';
+    let index = 0;
+    const interval = setInterval(() => {
+      output.innerText += text[index];
+      index++;
+      if (index === text.length) clearInterval(interval);
+    }, 25);
+  }
+
+  // Download HTML
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const htmlContent = document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'JavaScriptUtilityPrograms.html';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Particle background animation
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resizeCanvas() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    particles = [];
+    for (let i=0; i<100; i++) {
+      particles.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        radius: Math.random()*3+1,
+        dx: (Math.random()-0.5)*0.5,
+        dy: (Math.random()-0.5)*0.5,
+        color: `rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.6)`
+      });
+    }
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0,0,w,h);
+    for(let p of particles) {
+      p.x += p.dx;
+      p.y += p.dy;
+      if(p.x<0||p.x>w) p.dx*=-1;
+      if(p.y<0||p.y>h) p.dy*=-1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius,0,Math.PI*2);
+      ctx.fillStyle=p.color;
+      ctx.fill();
+    }
+    requestAnimationFrame(animateParticles);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  animateParticles();
+</script>
+</body>
+</html>
